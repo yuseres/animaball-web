@@ -65,12 +65,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/c350a46a9774abbe1bd97f49fb741622.loader.js";
+      var loaderUrl = buildUrl + "/45918c2c80648a25ba1bbdf9b2ef4e70.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/4a2d3ee439aee86d6ffe5aac27f9f62b.data.unityweb",
-        frameworkUrl: buildUrl + "/7ef94a89fb64a5569b98f7cb3036f8b6.framework.js.unityweb",
-        codeUrl: buildUrl + "/cb9e9ff7adf360adb651dce67a4116e9.wasm.unityweb",
+        dataUrl: buildUrl + "/e53f676c51031597699b59a5edfc5990.data.unityweb",
+        frameworkUrl: buildUrl + "/6dbbfdfcbe991ef2ce543110fff5843b.framework.js.unityweb",
+        codeUrl: buildUrl + "/15aa934027e17df7b12e81f83a843514.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -116,9 +116,8 @@
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
 
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
+        // AnimaBall: a 3x phone screen has over twice the pixels of 2x and no visible gain on a screen that small.
+        config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
 
       } else {
