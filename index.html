@@ -3,7 +3,19 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>AnimaBall</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AnimaBall: online football</title>
+    <meta name="description" content="Play 1v1 to 3v3 football in your browser, with friends or bots. No install.">
+    <!-- What a shared link shows. The picture needs the full address of the live page. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AnimaBall: online football">
+    <meta property="og:description" content="Play 1v1 to 3v3 football in your browser, with friends or bots. No install.">
+    <meta property="og:url" content="https://yuseres.github.io/animaball-web/">
+    <meta property="og:image" content="https://yuseres.github.io/animaball-web/TemplateData/cover.jpg">
+    <meta property="og:image:width" content="2048">
+    <meta property="og:image:height" content="1000">
+    <meta property="og:image:alt" content="Two AnimaBall characters chasing a football in front of a goal">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
   </head>
@@ -12,12 +24,19 @@
       <div id="unity-fullscreen-container">
         <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
         <div id="unity-loading-container">
-          <div id="unity-loading-bar">
-            <div id="unity-logo"></div>
-            <div id="unity-progress-bar-empty">
-              <div id="unity-progress-bar-full"></div>
-            </div>
+          <div id="loading-art" role="img" aria-label="AnimaBall"></div>
+          <div id="loading-strip">
+            <div id="loading-status"><span><span id="loading-text" role="status">Downloading the game</span> <span id="loading-percent">0%</span></span><span id="loading-maker">Made by TriRonGames</span><p id="loading-help">Check your connection, then try again. Still stuck? <a href="mailto:trirongames@gmail.com">trirongames@gmail.com</a></p></div>
+            <div id="loading-track"><div id="loading-fill"></div></div>
+            <p id="loading-keys">Move: WASD or arrow keys. Kick: Space. Boost: Shift.</p>
+            <button id="loading-reload" type="button" onclick="location.reload()">Reload</button>
           </div>
+        </div>
+        <div id="turn-phone">
+          <div id="turn-ball"></div>
+          <h1>Turn your phone sideways</h1>
+          <p>AnimaBall is played on a wide screen.</p>
+          <p>Nothing happens when you turn it? Switch off the rotation lock in your phone's quick settings.</p>
         </div>
       </div>
       <div id="unity-warning"> </div>
@@ -65,12 +84,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/f4b91056dfcdb2857b5bac12e860245d.loader.js";
+      var loaderUrl = buildUrl + "/a82d2c2c796ec078dcf5339f283caea4.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/f3b6388359bab1ed3dfb3acc0fed75fc.data.unityweb",
-        frameworkUrl: buildUrl + "/23e83b8ebd95be0d3aeda3eb0b3e508a.framework.js.unityweb",
-        codeUrl: buildUrl + "/9a40c767b85715651614b49e06bc57d7.wasm.unityweb",
+        dataUrl: buildUrl + "/8a6a71fbdc22272a23bf1f3242273704.data.unityweb",
+        frameworkUrl: buildUrl + "/692a271c997a7637c7f133795a79bae6.framework.js.unityweb",
+        codeUrl: buildUrl + "/5dc5a3b0d64f350c72351dae6382179d.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -109,10 +128,8 @@
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
         // Mobile device style: fill the whole browser client area with the game canvas:
 
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
+        var meta = document.querySelector('meta[name="viewport"]');
         meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
         document.querySelector("#unity-container").className = "unity-mobile";
         canvas.className = "unity-mobile";
 
@@ -129,25 +146,31 @@
 
       var script = document.createElement("script");
       script.src = loaderUrl;
+      const loadingText = document.querySelector("#loading-text");
+      const loadingPercent = document.querySelector("#loading-percent");
+      window.animaBallReady = () => { document.querySelector("#unity-loading-container").style.display = "none"; };
+      function loadingFailed(error) {
+        console.error(error);
+        loadingText.textContent = "The game did not load";
+        document.querySelector("#unity-loading-container").style.display = "";
+        fullscreenContainer.classList.add("failed");
+      }
+      script.onerror = () => loadingFailed("The loader script did not download");
       script.onload = () => {
-        const loadingContainer = document.querySelector("#unity-loading-container");
-        const progressBarFull = document.querySelector("#unity-progress-bar-full");
-
         createUnityInstance(canvas, config, (progress) => {
-          if (progress < 1) {
-            loadingContainer.style.display = "block";
-            progressBarFull.style.width = 100 * progress + "%";
-          } else {
-            loadingContainer.style.display = "none";
-          }
+          // Unity counts the download as the first 90%, then starts the game.
+          const downloaded = Math.min(100, Math.round(progress / 0.9 * 100));
+          document.querySelector("#loading-fill").style.width = downloaded + "%";
+          loadingPercent.textContent = downloaded < 100 ? downloaded + "%" : "";
+          if (downloaded === 100) loadingText.textContent = "Starting the game";
         }).then((unityInstance) => {
+                // The game says when its menu is up (BootLoader); never keep the picture over a game that did not say it.
+                setTimeout(window.animaBallReady, 30000);
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
                 };
 
-              }).catch((message) => {
-                alert(message);
-              });
+              }).catch(loadingFailed);
             };
 
       document.body.appendChild(script);

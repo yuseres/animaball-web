@@ -5,11 +5,51 @@ body { padding: 0; margin: 0 }
 .unity-mobile #unity-fullscreen-container { width: 100%; height: 100% }
 #unity-fullscreen-container { position: relative; }
 #unity-canvas { position: absolute; width: 100%; height: 100%; background: #231F20 }
-#unity-loading-container { position: absolute; width: 100%; height: 100%; backdrop-filter: blur(5px); display: none; }
-#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center }
-#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center }
-#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center }
+/* AnimaBall: the store art and the download, in the menus' colours (MenuTheme). */
+@font-face { font-family: Nunito; src: url('nunito.woff') format('woff') }
+#unity-loading-container { position: absolute; inset: 0; display: flex; flex-direction: column; background: #0F2C22; color: #FFF3D6; font: 20px/28px Nunito, sans-serif }
+#loading-art { flex: 1; min-height: 0; background: url('cover.jpg') center 20% / cover }
+#loading-strip { padding: 20px 32px 24px; border-top: 4px solid #0A1F17 }
+#loading-status { display: flex; justify-content: space-between; gap: 16px }
+#loading-track { height: 12px; margin: 8px 0 12px; border-radius: 4px; overflow: hidden; background: #0A1F17 }
+#loading-fill { width: 0; height: 100%; background: #F7C948 }
+#loading-keys { margin: 0; font-size: 16px; line-height: 24px; color: #B5D3C2 }
+#loading-maker { color: #B5D3C2 }
+/* A phone has no keys and little height, and an upright one shows the whole picture instead of its middle. */
+@media (pointer: coarse) {
+  #loading-keys { display: none }
+  #loading-strip { padding: 8px 32px 12px; font-size: 16px; line-height: 24px }
+  #loading-track { height: 8px; margin: 4px 0 0 }
+  #loading-art { background-position: center top }
+}
+@media (orientation: portrait) { #loading-art { background: url('cover.jpg') center / 100% auto no-repeat } }
+/* The download failed: the bar gives way to a Reload button. */
+@font-face { font-family: Lilita; src: url('lilita.woff') format('woff') }
+@font-face { font-family: Barlow; src: url('barlow.woff') format('woff') }
+#loading-reload { display: none; flex: none; min-height: 48px; padding: 0 32px; border: 3px solid #10261E; border-radius: 8px; background: #F7C948; box-shadow: inset 0 -5px #D9A520; color: #10261E; font: 20px Lilita, sans-serif; text-transform: uppercase; cursor: pointer }
+#loading-help { display: none; margin: 4px 0 0; font-size: 16px; line-height: 24px; color: #B5D3C2 }
+#loading-help a { color: inherit }
+.failed #loading-track, .failed #loading-keys, .failed #loading-percent, .failed #loading-maker, .failed #turn-phone { display: none }
+.failed #loading-strip { display: flex; align-items: center; justify-content: space-between; gap: 24px }
+.failed #loading-status { display: block }
+.failed #loading-text { font: 26px/32px Lilita, sans-serif }
+.failed #loading-reload, .failed #loading-help { display: block }
+/* Computers wear charcoal and coral, like the game's menus there (DesktopSkin). */
+@media (pointer: fine) {
+  #unity-loading-container { background: #1C1D20; color: #F2F1EC }
+  #loading-strip { border-color: #161719 }
+  #loading-track { border-radius: 0; background: #161719 }
+  #loading-fill { background: #FF6F61 }
+  #loading-keys, #loading-help, #loading-maker { color: #A5A7A8 }
+  .failed #loading-text { font-family: Barlow, sans-serif }
+  #loading-reload { border: 2px solid #161719; border-radius: 0; background: #FF6F61; box-shadow: inset 0 -5px #CC594E; color: #161719; font-family: Barlow, sans-serif }
+}
+/* The menus are wide: an upright phone is asked to turn, over the download and the game alike. */
+#turn-phone { display: none; position: absolute; inset: 0; z-index: 1; flex-direction: column; background: #0F2C22; color: #B5D3C2; font: 18px/26px Nunito, sans-serif }
+#turn-ball { flex: 0 1 48%; background: #62CDB0 url('ball.jpg') center / auto 76% no-repeat; border-bottom: 4px solid #F7C948 }
+#turn-phone h1 { margin: 32px 32px 12px; font: 34px/38px Lilita, sans-serif; text-transform: uppercase; color: #FFF3D6 }
+#turn-phone p { margin: 0 32px 24px }
+@media (pointer: coarse) and (orientation: portrait) { #turn-phone { display: flex } }
 #unity-footer { position: relative }
 .unity-mobile #unity-footer { display: none }
 #unity-logo-title-footer { float:left; width: 102px; height: 38px; background: url('unity-logo-title-footer.png') no-repeat center }
